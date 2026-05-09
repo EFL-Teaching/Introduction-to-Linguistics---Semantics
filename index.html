@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 9 · Semantics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F5EFE4;
+    --paper-deep:#EBE3D2;
+    --paper-light:#FBF7EF;
+    --ink:#1B1410;
+    --ink-soft:#3E2F25;
+    --teal:#0F4D52;
+    --teal-deep:#083336;
+    --sage:#7A8E72;
+    --sage-deep:#5C6F54;
+    --sage-soft:#A8B8A0;
+    --rule:#C9BBA3;
+    --highlight:#E8DFC9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Newsreader', Georgia, serif;
+    font-size:18px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(122,142,114,0.06) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(15,77,82,0.05) 0, transparent 40%);
+    pointer-events:none;z-index:0;
+  }
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0.35;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .masthead{
+    position:sticky;top:0;z-index:10;
+    border-bottom:1px solid var(--rule);
+    padding:1rem 2rem;
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono', monospace;font-size:0.75rem;
+    letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-soft);
+    background:rgba(245,239,228,0.92);
+    backdrop-filter:blur(8px);
+  }
+  .masthead .vol{color:var(--sage-deep);font-weight:600}
+
+  .hero{
+    position:relative;z-index:2;
+    padding:5rem 2rem 4rem;
+    max-width:1280px;margin:0 auto;
+    border-bottom:1px solid var(--rule);
+  }
+  .hero .chapter-mark{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;letter-spacing:0.3em;
+    color:var(--sage-deep);text-transform:uppercase;
+    margin-bottom:2rem;
+    display:flex;align-items:center;gap:1rem;
+  }
+  .hero .chapter-mark::before, .hero .chapter-mark::after{
+    content:"";flex:1;height:1px;background:var(--rule);max-width:80px;
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:300;
+    font-size:clamp(3.5rem, 9vw, 9rem);
+    line-height:0.92;
+    letter-spacing:-0.04em;
+    color:var(--teal-deep);
+    font-variation-settings:"opsz" 144, "SOFT" 50;
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--sage-deep);
+    font-weight:400;
+    font-variation-settings:"opsz" 144, "SOFT" 100;
+  }
+  .hero-meta{
+    display:grid;grid-template-columns:1.6fr 1fr;gap:3rem;
+    margin-top:3rem;align-items:start;
+  }
+  .hero-meta .lede{
+    font-size:1.3rem;line-height:1.55;color:var(--ink-soft);
+    max-width:55ch;
+  }
+  .hero-meta .lede::first-letter{
+    font-family:'Fraunces', serif;
+    font-size:3.8rem;line-height:1;
+    float:left;margin:0.2rem 0.5rem -0.4rem 0;
+    color:var(--sage-deep);font-weight:500;
+  }
+  .anecdote{
+    background:var(--teal-deep);color:var(--paper);
+    padding:2rem;
+    font-family:'Newsreader', serif;
+    font-size:0.95rem;line-height:1.6;
+    font-style:italic;
+    position:relative;
+  }
+  .anecdote::before{
+    content:"\201C";
+    position:absolute;
+    top:-0.5rem;left:1rem;
+    font-family:'Fraunces', serif;
+    font-size:5rem;color:var(--sage-soft);
+    line-height:1;
+  }
+  .anecdote .attr{
+    display:block;margin-top:1rem;
+    font-style:normal;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.15em;
+    color:var(--sage-soft);
+    text-align:right;
+  }
+
+  .nav-tabs{
+    position:sticky;top:48px;z-index:9;
+    background:var(--paper);
+    border-bottom:1px solid var(--rule);
+    padding:0 2rem;
+    display:flex;gap:0;
+    overflow-x:auto;
+    backdrop-filter:blur(8px);
+  }
+  .nav-tabs::-webkit-scrollbar{height:0}
+  .nav-tabs button{
+    background:none;border:none;
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;font-weight:400;
+    padding:1.1rem 1.4rem;
+    cursor:pointer;
+    color:var(--ink-soft);
+    border-bottom:2px solid transparent;
+    transition:all 0.3s;
+    white-space:nowrap;
+    letter-spacing:-0.01em;
+  }
+  .nav-tabs button:hover{color:var(--sage-deep)}
+  .nav-tabs button.active{
+    color:var(--teal-deep);
+    border-bottom-color:var(--sage-deep);
+    font-style:italic;
+  }
+  .nav-tabs button .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;color:var(--sage-deep);
+    margin-right:0.4rem;font-style:normal;
+  }
+
+  section{
+    position:relative;z-index:2;
+    padding:5rem 2rem;
+    max-width:1280px;margin:0 auto;
+  }
+  .section-mark{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.3em;
+    color:var(--sage-deep);text-transform:uppercase;
+    margin-bottom:1rem;
+  }
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-size:clamp(2.5rem, 5vw, 4rem);
+    font-weight:300;line-height:1;letter-spacing:-0.03em;
+    color:var(--teal-deep);
+    margin-bottom:1.5rem;
+    font-variation-settings:"opsz" 144;
+  }
+  .section-title em{color:var(--sage-deep);font-style:italic}
+  .section-subtitle{
+    font-size:1.15rem;color:var(--ink-soft);
+    max-width:65ch;margin-bottom:3rem;
+    line-height:1.55;
+  }
+  .prose{
+    font-size:1.08rem;line-height:1.7;
+    max-width:68ch;color:var(--ink);
+    margin-bottom:1.5rem;
+  }
+  .prose strong{color:var(--teal-deep);font-weight:600}
+  .prose em{color:var(--sage-deep)}
+  .prose .term{
+    font-family:'Fraunces', serif;
+    font-weight:600;color:var(--teal-deep);
+    font-style:italic;
+  }
+
+  .meaning-split{
+    display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;
+    margin:2.5rem 0;
+  }
+  .meaning-card{
+    background:var(--paper-light);
+    padding:2rem;
+    border:1px solid var(--rule);
+    position:relative;
+  }
+  .meaning-card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;width:4px;height:100%;
+  }
+  .meaning-card.referential::before{background:var(--teal)}
+  .meaning-card.associative::before{background:var(--sage-deep)}
+  .meaning-card .mc-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.2em;
+    text-transform:uppercase;
+    margin-bottom:0.75rem;
+  }
+  .meaning-card.referential .mc-label{color:var(--teal)}
+  .meaning-card.associative .mc-label{color:var(--sage-deep)}
+  .meaning-card h3{
+    font-family:'Fraunces', serif;
+    font-size:1.5rem;font-weight:500;
+    color:var(--teal-deep);
+    margin-bottom:1rem;
+    line-height:1.2;
+  }
+  .meaning-card p{
+    font-size:0.98rem;color:var(--ink-soft);line-height:1.6;
+  }
+
+  .needle-demo{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:2.5rem;
+    margin:2rem 0;
+  }
+  .needle-demo h3{
+    font-family:'Fraunces', serif;
+    font-size:1.7rem;font-weight:400;
+    color:var(--teal-deep);
+    margin-bottom:0.5rem;
+  }
+  .needle-demo h3 em{color:var(--sage-deep);font-style:italic}
+  .needle-demo .nd-prompt{
+    color:var(--ink-soft);
+    margin-bottom:1.5rem;font-size:0.98rem;
+  }
+  .needle-word{
+    display:inline-block;
+    font-family:'Fraunces', serif;
+    font-size:3.5rem;font-style:italic;
+    color:var(--teal-deep);
+    padding:0.5rem 1.5rem;
+    margin:1rem 0 2rem;
+    border-bottom:3px solid var(--sage-deep);
+  }
+  .needle-tags{
+    display:flex;flex-wrap:wrap;gap:0.5rem;
+  }
+  .needle-tag{
+    padding:0.5rem 0.9rem;
+    font-family:'Newsreader', serif;
+    font-size:0.95rem;
+    background:var(--paper-deep);
+    border:1px solid var(--rule);
+    cursor:pointer;
+    transition:all 0.2s;
+    user-select:none;
+  }
+  .needle-tag:hover{border-color:var(--ink)}
+  .needle-tag.ref{
+    background:rgba(15,77,82,0.1);
+    border-color:var(--teal);
+    color:var(--teal-deep);
+    font-weight:500;
+  }
+  .needle-tag.asc{
+    background:rgba(122,142,114,0.15);
+    border-color:var(--sage-deep);
+    color:var(--sage-deep);
+    font-style:italic;
+  }
+  .needle-tag.right{box-shadow:0 0 0 2px var(--sage-deep)}
+  .needle-tag.wrong{box-shadow:0 0 0 2px #A0524F}
+  .needle-feedback{
+    margin-top:1.5rem;padding:1rem 1.2rem;
+    background:var(--paper-deep);
+    border-left:3px solid var(--sage-deep);
+    font-size:0.95rem;color:var(--ink-soft);
+    line-height:1.5;
+    display:none;
+  }
+  .needle-feedback.show{display:block}
+
+  .oddness{
+    background:var(--paper-light);
+    padding:2rem;
+    border:1px solid var(--rule);
+    margin:2rem 0;
+  }
+  .odd-row{margin-bottom:0.75rem}
+  .odd-sentence{
+    font-family:'Fraunces', serif;
+    font-size:1.4rem;font-style:italic;
+    color:var(--ink);
+    padding:0.85rem 1rem;
+    background:var(--paper);
+    border-left:3px solid var(--sage-soft);
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+  .odd-sentence:hover{
+    border-left-color:var(--sage-deep);
+    transform:translateX(3px);
+  }
+  .odd-sentence.show-feature{
+    background:rgba(122,142,114,0.08);
+    border-left-color:var(--sage-deep);
+  }
+  .odd-feature{
+    display:none;
+    margin-left:1rem;margin-top:0.5rem;
+    padding:0.85rem 1.1rem;
+    font-size:0.95rem;
+    color:var(--ink-soft);
+    background:rgba(15,77,82,0.05);
+    border-left:2px solid var(--teal);
+    line-height:1.6;
+  }
+  .odd-feature.show{display:block;animation:fadeIn 0.3s}
+  .odd-feature .feat{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--teal-deep);
+    background:var(--paper);
+    padding:1px 6px;
+    font-size:0.85em;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .features-tbl{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    margin:2rem 0;
+    font-family:'Fraunces', serif;
+    box-shadow:0 4px 16px -8px rgba(27,20,16,0.1);
+  }
+  .features-tbl th{
+    background:var(--teal-deep);
+    color:var(--paper);
+    padding:1rem;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;letter-spacing:0.15em;
+    text-transform:uppercase;
+    font-weight:600;
+  }
+  .features-tbl td{
+    padding:1rem 1.25rem;
+    border-bottom:1px solid var(--rule);
+    text-align:center;
+    font-size:1.1rem;
+  }
+  .features-tbl td:first-child{
+    text-align:left;
+    font-weight:600;
+    color:var(--teal-deep);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    letter-spacing:0.05em;
+    background:var(--paper-deep);
+  }
+  .features-tbl td .plus{color:var(--sage-deep);font-weight:700;font-size:1.3rem}
+  .features-tbl td .minus{color:#A0524F;font-weight:700;font-size:1.3rem}
+  .features-tbl tbody tr:hover{background:rgba(122,142,114,0.05)}
+
+  .roles-grid{
+    display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;
+    margin:2rem 0;
+  }
+  .role-card{
+    background:var(--paper-light);
+    padding:1.5rem;
+    border:1px solid var(--rule);
+    transition:all 0.3s;
+  }
+  .role-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 10px 25px -10px rgba(15,77,82,0.2);
+    border-color:var(--teal);
+  }
+  .role-card .role-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--sage-deep);
+    margin-bottom:0.5rem;
+  }
+  .role-card h4{
+    font-family:'Fraunces', serif;
+    font-size:1.4rem;font-weight:600;
+    color:var(--teal-deep);
+    margin-bottom:0.5rem;
+    font-style:italic;
+  }
+  .role-card .role-def{
+    font-size:0.95rem;color:var(--ink-soft);
+    line-height:1.5;margin-bottom:0.75rem;
+  }
+  .role-card .role-ex{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:0.95rem;
+    color:var(--teal-deep);
+    padding-top:0.75rem;
+    border-top:1px dashed var(--rule);
+  }
+  .role-card .role-ex .hl{
+    background:rgba(122,142,114,0.2);
+    padding:0 4px;
+    border-bottom:2px solid var(--sage-deep);
+  }
+
+  .scenario{
+    background:var(--teal-deep);
+    color:var(--paper);
+    padding:3rem;
+    margin:3rem 0;
+  }
+  .scenario h3{
+    font-family:'Fraunces', serif;
+    font-size:1.7rem;font-weight:300;
+    margin-bottom:0.5rem;
+    font-style:italic;
+  }
+  .scenario .scen-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.3em;
+    color:var(--sage-soft);
+    margin-bottom:1rem;
+  }
+  .scenario p.intro{
+    color:#D4CFB8;
+    margin-bottom:2rem;font-size:0.95rem;
+  }
+  .scen-row{
+    display:grid;grid-template-columns:2fr 1fr 2.5fr 2fr;
+    gap:1rem;
+    padding:1rem 0;
+    border-bottom:1px solid rgba(245,239,228,0.1);
+    align-items:baseline;
+  }
+  .scen-row:last-child{border-bottom:none}
+  .scen-row .np{
+    font-family:'Fraunces', serif;
+    font-style:italic;font-size:1.15rem;
+    color:var(--paper);
+  }
+  .scen-row .verb{
+    font-family:'Fraunces', serif;
+    color:var(--sage-soft);
+    font-size:1.05rem;
+  }
+  .scen-row .obj{
+    font-family:'Fraunces', serif;
+    font-style:italic;font-size:1.1rem;
+    color:#E8DFC9;
+  }
+  .scen-row .role{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--sage-soft);
+    text-align:right;
+  }
+
+  .lex-grid{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;
+    margin:3rem 0;
+  }
+  .lex-card{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:1.75rem;
+    transition:all 0.3s;
+  }
+  .lex-card:hover{
+    border-color:var(--teal);
+    transform:translateY(-4px);
+    box-shadow:0 15px 30px -15px rgba(15,77,82,0.25);
+  }
+  .lex-card .lc-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.2em;
+    color:var(--sage-deep);
+    margin-bottom:0.5rem;
+  }
+  .lex-card h3{
+    font-family:'Fraunces', serif;
+    font-size:1.7rem;font-weight:500;
+    color:var(--teal-deep);
+    margin-bottom:0.4rem;
+    letter-spacing:-0.01em;
+  }
+  .lex-card .greek{
+    font-style:italic;font-size:0.85rem;
+    color:var(--sage-deep);
+    margin-bottom:1rem;
+    font-family:'Newsreader', serif;
+  }
+  .lex-card p{
+    font-size:0.95rem;line-height:1.55;
+    color:var(--ink-soft);
+    margin-bottom:0.75rem;
+  }
+  .lex-card .lc-ex{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:1rem;
+    color:var(--teal-deep);
+    background:rgba(122,142,114,0.08);
+    padding:0.6rem 0.9rem;
+    border-left:3px solid var(--sage-deep);
+    margin-top:0.75rem;
+  }
+
+  .ant-types{
+    display:grid;grid-template-columns:repeat(3, 1fr);gap:1rem;
+    margin:2rem 0;
+  }
+  .ant-card{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:1.75rem;
+    border-top:4px solid var(--sage-deep);
+  }
+  .ant-card h4{
+    font-family:'Fraunces', serif;
+    font-size:1.3rem;font-weight:500;
+    color:var(--teal-deep);
+    margin-bottom:0.4rem;
+  }
+  .ant-card .ant-test{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;letter-spacing:0.2em;
+    color:var(--sage-deep);text-transform:uppercase;
+    margin-bottom:0.75rem;
+  }
+  .ant-card p{
+    font-size:0.95rem;line-height:1.55;
+    color:var(--ink-soft);
+    margin-bottom:0.75rem;
+  }
+  .ant-pairs{
+    display:flex;flex-wrap:wrap;gap:0.4rem;
+    margin-top:0.75rem;
+  }
+  .ant-pair{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:0.9rem;
+    background:var(--paper-deep);
+    padding:0.3rem 0.7rem;
+    color:var(--teal-deep);
+  }
+
+  .tree-container{
+    background:var(--paper-light);
+    padding:2.5rem 1rem;
+    border:1px solid var(--rule);
+    margin:2rem 0;
+    overflow-x:auto;
+  }
+  .tree{
+    min-width:800px;
+    text-align:center;
+  }
+  .tree-level{
+    display:flex;
+    justify-content:center;
+    gap:0.5rem;
+    margin-bottom:1.5rem;
+    flex-wrap:nowrap;
+  }
+  .tree-node{
+    background:var(--paper);
+    border:1px solid var(--rule);
+    padding:0.55rem 0.9rem;
+    font-family:'Fraunces', serif;
+    font-size:0.95rem;
+    color:var(--ink);
+    cursor:pointer;
+    transition:all 0.25s;
+    border-radius:2px;
+    min-width:65px;
+    white-space:nowrap;
+  }
+  .tree-node:hover{
+    border-color:var(--teal);
+    background:#fff;
+    transform:translateY(-2px);
+  }
+  .tree-node.super{
+    background:var(--teal-deep);
+    color:var(--paper);
+    border-color:var(--teal-deep);
+    font-weight:600;
+  }
+  .tree-node.cohyp{
+    background:rgba(122,142,114,0.18);
+    border-color:var(--sage-deep);
+    color:var(--ink);
+  }
+  .tree-line{
+    height:1.2rem;
+    border-left:1px solid var(--rule);
+    margin:0 auto;
+    width:1px;
+  }
+  .tree-info{
+    margin-top:1.5rem;padding:1.1rem 1.4rem;
+    background:var(--paper-deep);
+    border-left:3px solid var(--sage-deep);
+    font-size:1rem;color:var(--ink-soft);
+    min-height:3rem;line-height:1.55;
+    font-family:'Fraunces', serif;
+  }
+  .tree-info .tt{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.15em;
+    color:var(--teal);
+    display:block;
+    margin-bottom:0.4rem;
+  }
+
+  .word-cards{
+    display:grid;grid-template-columns:1fr 1fr;gap:2rem;
+    margin:2rem 0;
+  }
+  .word-card{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:2rem;
+  }
+  .word-card h3{
+    font-family:'Fraunces', serif;
+    font-size:1.6rem;font-weight:500;
+    color:var(--teal-deep);
+    margin-bottom:0.4rem;
+  }
+  .word-card .wc-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;letter-spacing:0.2em;
+    color:var(--sage-deep);text-transform:uppercase;
+    margin-bottom:1rem;
+  }
+  .word-card .wc-test{
+    font-size:0.93rem;color:var(--ink-soft);
+    margin-bottom:1.25rem;line-height:1.55;
+    font-style:italic;
+  }
+  .meanings-list{
+    display:flex;flex-direction:column;gap:0.5rem;
+  }
+  .meaning-row{
+    padding:0.75rem 1rem;
+    background:var(--paper-deep);
+    border-left:3px solid var(--sage-deep);
+    font-size:0.95rem;
+    line-height:1.5;
+  }
+  .meaning-row .word{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:600;
+    color:var(--teal-deep);
+    margin-right:0.5rem;
+  }
+
+  .met-types{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;
+    margin:2rem 0;
+  }
+  .met-card{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:1.5rem;
+    text-align:center;
+  }
+  .met-card .met-rel{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.65rem;letter-spacing:0.2em;
+    color:var(--sage-deep);text-transform:uppercase;
+    margin-bottom:1rem;
+  }
+  .met-card .met-pair{
+    font-family:'Fraunces', serif;
+    font-size:1.35rem;font-style:italic;
+    color:var(--teal-deep);
+    margin-bottom:0.5rem;
+  }
+  .met-card .met-pair .arrow{
+    color:var(--sage-deep);
+    font-size:1rem;margin:0 0.4rem;
+  }
+  .met-card p{
+    font-size:0.88rem;color:var(--ink-soft);
+    line-height:1.5;
+    margin-top:0.85rem;
+  }
+
+  .conc-block{
+    background:var(--teal-deep);color:var(--paper);
+    padding:2.5rem;
+    margin:2rem 0;
+    overflow-x:auto;
+  }
+  .conc-block .cb-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.3em;
+    color:var(--sage-soft);
+    margin-bottom:1rem;
+  }
+  .conc-block h3{
+    font-family:'Fraunces', serif;
+    font-size:1.5rem;font-weight:300;
+    margin-bottom:0.5rem;
+    font-style:italic;
+  }
+  .conc-block .cb-intro{
+    font-size:0.95rem;color:#D4CFB8;
+    margin-bottom:2rem;line-height:1.6;
+  }
+  .conc-line{
+    font-family:'Fraunces', serif;
+    font-size:0.92rem;
+    line-height:1.65;
+    padding:0.45rem 0;
+    border-bottom:1px solid rgba(245,239,228,0.1);
+    color:#D4CFB8;
+    font-style:italic;
+    white-space:nowrap;
+    display:flex;
+    gap:0.6rem;
+  }
+  .conc-line .num{
+    color:var(--sage-soft);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    min-width:1.5rem;
+    flex-shrink:0;
+    font-style:normal;
+  }
+  .conc-line .kwic{
+    color:var(--paper);
+    font-weight:700;
+  }
+
+  .questions-block{
+    background:var(--paper-light);
+    border:1px solid var(--rule);
+    padding:2.5rem;
+    margin:2rem 0;
+  }
+  .questions-block .qb-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;letter-spacing:0.3em;
+    color:var(--sage-deep);
+    margin-bottom:1rem;
+  }
+  .questions-block h3{
+    font-family:'Fraunces', serif;
+    font-size:2rem;font-weight:300;
+    color:var(--teal-deep);
+    margin-bottom:0.5rem;
+    font-style:italic;
+  }
+  .questions-block .qb-intro{
+    color:var(--ink-soft);
+    margin-bottom:1.5rem;
+    font-size:0.98rem;
+  }
+  .question{
+    border-bottom:1px solid var(--rule);
+  }
+  .question:last-child{border-bottom:none}
+  .q-toggle{
+    display:flex;gap:1rem;align-items:flex-start;
+    cursor:pointer;
+    padding:1.1rem 0;
+    user-select:none;
+  }
+  .q-toggle:hover .q-num{color:var(--sage-deep)}
+  .q-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--teal);
+    font-weight:600;
+    min-width:2rem;
+    margin-top:0.15rem;
+    transition:color 0.2s;
+  }
+  .q-text{
+    flex:1;
+    font-size:1.02rem;line-height:1.5;
+    color:var(--ink);
+  }
+  .q-text em{font-style:italic;color:var(--sage-deep)}
+  .q-arrow{
+    color:var(--sage-deep);
+    transition:transform 0.3s;
+    margin-left:1rem;
+    font-family:'Fraunces', serif;
+  }
+  .question.open .q-arrow{transform:rotate(90deg)}
+  .q-answer{
+    max-height:0;overflow:hidden;
+    transition:max-height 0.4s ease, padding 0.4s ease;
+    padding:0 0 0 3rem;
+  }
+  .question.open .q-answer{
+    max-height:800px;
+    padding:0.5rem 0 1.25rem 3rem;
+  }
+  .q-answer .ans-content{
+    font-size:0.98rem;line-height:1.65;
+    color:var(--ink-soft);
+    background:var(--paper-deep);
+    padding:1rem 1.25rem;
+    border-left:3px solid var(--sage-deep);
+  }
+  .q-answer .ans-content strong{color:var(--teal-deep)}
+  .q-answer .ans-content em{font-style:italic;color:var(--sage-deep)}
+  .q-answer .ans-content .feat{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--teal-deep);
+    background:var(--paper);
+    padding:1px 6px;font-size:0.85em;
+  }
+  .q-answer ul{
+    margin-top:0.5rem;padding-left:1.2rem;
+  }
+  .q-answer li{margin-bottom:0.3rem}
+
+  .footer{
+    position:relative;z-index:2;
+    background:var(--ink);
+    color:var(--paper);
+    padding:3rem 2rem;
+    margin-top:4rem;
+  }
+  .footer-inner{
+    max-width:1280px;margin:0 auto;
+    display:grid;grid-template-columns:1fr auto;
+    gap:2rem;align-items:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.75rem;letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .footer .col-r{text-align:right;color:var(--sage-soft)}
+
+  @media(max-width:900px){
+    .hero-meta,.meaning-split,.word-cards{grid-template-columns:1fr}
+    .roles-grid,.lex-grid,.ant-types,.met-types{grid-template-columns:1fr 1fr}
+    .scen-row{grid-template-columns:1fr;gap:0.3rem}
+    .scen-row .role{text-align:left}
+    section{padding:3rem 1.25rem}
+    .hero{padding:3rem 1.25rem 2rem}
+    .nav-tabs{padding:0 1rem}
+    .nav-tabs button{padding:1rem 0.85rem;font-size:0.95rem}
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header class="masthead">
+  <div><span class="vol">INTRODUCTION TO ENGLISH LINGUISTICS</span> &nbsp;·&nbsp; CHAPTER IX</div>
+  <div>FOLIO 132–149</div>
+</header>
+
+<div class="hero">
+  <div class="chapter-mark">Chapter Nine · Anno 2026</div>
+  <h1>Sem<em>antics</em></h1>
+  <div class="hero-meta">
+    <p class="lede">Semantics is the study of meaning — what words, phrases, and sentences mean independently of who is using them and on what occasion. The work begins with a question that sounds simple and turns out not to be: <em>what do we know when we know what a word means?</em></p>
+    <div class="anecdote">
+      One time I was flying out of SFO and I had a jar of home-made quince preserves in my carry-on. A TSA agent stopped me, saying that no gels, liquids, or aerosols were allowed past the checkpoint. I asked him politely which of those quince preserves were: gel, liquid, or aerosol, because they seemed a lot like fruit. His response, and I kid you not, was "Sir, I'm not going to argue semantics with you."
+      <span class="attr">— Bergen (2012)</span>
+    </div>
+  </div>
+</div>
+
+<nav class="nav-tabs">
+  <button class="active" data-target="meaning"><span class="num">I.</span>Meaning</button>
+  <button data-target="features"><span class="num">II.</span>Semantic Features</button>
+  <button data-target="roles"><span class="num">III.</span>Semantic Roles</button>
+  <button data-target="lexical"><span class="num">IV.</span>Lexical Relations</button>
+  <button data-target="antonymy"><span class="num">V.</span>Antonymy</button>
+  <button data-target="hyponymy"><span class="num">VI.</span>Hyponymy</button>
+  <button data-target="forms"><span class="num">VII.</span>Same Form</button>
+  <button data-target="metonymy"><span class="num">VIII.</span>Metonymy</button>
+  <button data-target="collocation"><span class="num">IX.</span>Collocation</button>
+  <button data-target="study"><span class="num">X.</span>Study Questions</button>
+</nav>
+
+<section id="meaning">
+  <div class="section-mark">§ I · The Object of Study</div>
+  <h2 class="section-title">Two kinds of <em>meaning.</em></h2>
+  <p class="section-subtitle">Semantics studies the meaning that all competent speakers of a language share — not the private meaning a word might have for one person on one occasion. The TSA officer in Bergen's anecdote refused to consider whether <em>quince preserves</em> really fits the categories <em>gel, liquid,</em> or <em>aerosol</em>. Doing semantics is exactly that kind of careful consideration.</p>
+
+  <p class="prose">When semanticists analyze meaning, they distinguish two layers. The first is the basic, dictionary-style meaning of a word — its <span class="term">referential meaning</span>. The second is the cluster of feelings, memories, and personal connections a word might trigger — its <span class="term">associative meaning</span>. Linguists are mainly interested in the first.</p>
+
+  <div class="meaning-split">
+    <div class="meaning-card referential">
+      <div class="mc-label">Referential Meaning</div>
+      <h3>What dictionaries describe</h3>
+      <p>The objective, factual components of a word's meaning that are conveyed by its literal use. For <em>needle</em>: "thin, sharp, steel instrument." Shared by all competent speakers.</p>
+    </div>
+    <div class="meaning-card associative">
+      <div class="mc-label">Associative Meaning</div>
+      <h3>What individuals bring</h3>
+      <p>The personal feelings, reactions, or connotations attached to a word. For <em>needle</em>, one person might think "pain," another "knitting," another "hard to find" — these vary from person to person.</p>
+    </div>
+  </div>
+
+  <div class="needle-demo">
+    <h3>Try it · <em>sort the meanings of needle</em></h3>
+    <p class="nd-prompt">Click each tag to mark it as <strong style="color:var(--teal)">referential</strong> (basic, dictionary meaning everyone shares) or <strong style="color:var(--sage-deep)">associative</strong> (a personal connection). Click again to cycle. Then check your answers.</p>
+
+    <div style="text-align:center">
+      <span class="needle-word">needle</span>
+    </div>
+
+    <div class="needle-tags" id="needle-tags">
+      <span class="needle-tag" data-correct="ref">thin</span>
+      <span class="needle-tag" data-correct="asc">pain</span>
+      <span class="needle-tag" data-correct="ref">sharp</span>
+      <span class="needle-tag" data-correct="asc">illness</span>
+      <span class="needle-tag" data-correct="ref">steel</span>
+      <span class="needle-tag" data-correct="asc">drugs</span>
+      <span class="needle-tag" data-correct="asc">thread</span>
+      <span class="needle-tag" data-correct="ref">instrument</span>
+      <span class="needle-tag" data-correct="asc">knitting</span>
+      <span class="needle-tag" data-correct="asc">hard to find</span>
+      <span class="needle-tag" data-correct="asc">blood</span>
+    </div>
+
+    <div class="needle-feedback" id="needle-feedback"></div>
+    <div style="margin-top:1.5rem;display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button id="check-needle" style="background:var(--teal-deep);color:var(--paper);border:none;padding:0.7rem 1.5rem;font-family:'JetBrains Mono', monospace;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer">Check answers</button>
+      <button id="reset-needle" style="background:none;color:var(--ink);border:1px solid var(--ink);padding:0.7rem 1.5rem;font-family:'JetBrains Mono', monospace;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer">Reset</button>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-mark">§ II · Semantic Features</div>
+  <h2 class="section-title">Why some sentences feel <em>odd.</em></h2>
+  <p class="section-subtitle">Some sentences are perfectly grammatical yet still feel wrong. The trouble is not in the syntax — it is in the meaning. Click any sentence below to reveal the missing semantic feature that creates the oddness.</p>
+
+  <div class="oddness">
+    <div class="odd-row">
+      <div class="odd-sentence">The hamburger ate the boy.</div>
+      <div class="odd-feature">Syntactically, this is fine: a noun phrase, a verb, a noun phrase. But the verb <em>ate</em> requires its subject to have the feature <span class="feat">[+animate]</span> — only living things eat. <em>Hamburger</em> is <span class="feat">[−animate]</span>, so the sentence is semantically odd.</div>
+    </div>
+    <div class="odd-row">
+      <div class="odd-sentence">The table listens to the radio.</div>
+      <div class="odd-feature">The verb <em>listens</em> also requires <span class="feat">[+animate]</span> — only living things hear and pay attention. <em>Table</em> is <span class="feat">[−animate]</span>.</div>
+    </div>
+    <div class="odd-row">
+      <div class="odd-sentence">The horse is reading the newspaper.</div>
+      <div class="odd-feature">The verb <em>read</em> requires <span class="feat">[+human]</span> — horses are <span class="feat">[+animate]</span> but <span class="feat">[−human]</span>, so they cannot read.</div>
+    </div>
+  </div>
+
+  <p class="prose">By giving each noun a list of <span class="term">semantic features</span> — small components like <span class="term">[+animate]</span>, <span class="term">[+human]</span>, <span class="term">[+adult]</span>, <span class="term">[+female]</span> — we can predict which nouns fit with which verbs, and analyze related words in groups.</p>
+
+  <p class="prose"><strong>Componential analysis</strong> uses these features to map a small vocabulary set. Below: the four English words for horses, distinguished by just two features.</p>
+
+  <table class="features-tbl">
+    <thead>
+      <tr>
+        <th></th>
+        <th>colt</th>
+        <th>filly</th>
+        <th>stallion</th>
+        <th>mare</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>equine</td>
+        <td><span class="plus">+</span></td>
+        <td><span class="plus">+</span></td>
+        <td><span class="plus">+</span></td>
+        <td><span class="plus">+</span></td>
+      </tr>
+      <tr>
+        <td>adult</td>
+        <td><span class="minus">−</span></td>
+        <td><span class="minus">−</span></td>
+        <td><span class="plus">+</span></td>
+        <td><span class="plus">+</span></td>
+      </tr>
+      <tr>
+        <td>female</td>
+        <td><span class="minus">−</span></td>
+        <td><span class="plus">+</span></td>
+        <td><span class="minus">−</span></td>
+        <td><span class="plus">+</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="prose">Notice how a <em>colt</em> <span class="term">[−adult, −female]</span> differs from a <em>filly</em> <span class="term">[−adult, +female]</span> by exactly one feature — the same way <em>stallion</em> differs from <em>mare</em>. This approach is elegant for words like these, but it struggles with words like <em>advice, threat,</em> and <em>warning</em>: what neat features distinguish them? The "words as containers of meaning" view is useful but limited.</p>
+</section>
+
+<section id="roles">
+  <div class="section-mark">§ III · Semantic Roles</div>
+  <h2 class="section-title">Words playing <em>roles.</em></h2>
+  <p class="section-subtitle">Instead of treating words as containers, we can ask: <em>what role does each word play in the situation the sentence describes?</em> If the verb is the action, the noun phrases are the actors, the things acted upon, the tools, the places. There is a small, fixed set of these roles — also called <em>thematic</em> or <em>case</em> roles.</p>
+
+  <div class="roles-grid">
+    <div class="role-card">
+      <div class="role-label">01 · Doer</div>
+      <h4>agent</h4>
+      <p class="role-def">The entity that performs the action. Usually animate, often human — but can also be a force or a machine.</p>
+      <div class="role-ex"><span class="hl">The boy</span> kicked the ball.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-label">02 · Affected</div>
+      <h4>theme</h4>
+      <p class="role-def">The entity involved in or affected by the action — sometimes called the <em>patient</em>. Usually non-human.</p>
+      <div class="role-ex">The boy kicked <span class="hl">the ball</span>.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-label">03 · Tool</div>
+      <h4>instrument</h4>
+      <p class="role-def">An entity used by the agent to perform the action. The preposition <em>with</em> is often a clue.</p>
+      <div class="role-ex">He drew the picture <span class="hl">with a crayon</span>.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-label">04 · Feeler</div>
+      <h4>experiencer</h4>
+      <p class="role-def">The entity that has a feeling, perception, or state — they aren't <em>doing</em>, they're <em>experiencing</em>.</p>
+      <div class="role-ex"><span class="hl">The woman</span> feels sad.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-label">05 · Place</div>
+      <h4>location</h4>
+      <p class="role-def">Where an entity is during the event.</p>
+      <div class="role-ex">The fly is <span class="hl">on the wall</span>.</div>
+    </div>
+    <div class="role-card">
+      <div class="role-label">06 · From</div>
+      <h4>source</h4>
+      <p class="role-def">Where the entity moves <em>from</em>.</p>
+      <div class="role-ex">We drove <span class="hl">from Chicago</span>.</div>
+    </div>
+    <div class="role-card" style="grid-column:span 2">
+      <div class="role-label">07 · To</div>
+      <h4>goal</h4>
+      <p class="role-def">Where the entity moves <em>to</em>, or what it ends up reaching. Money is transferred <em>from savings</em> (source) <em>to checking</em> (goal).</p>
+      <div class="role-ex">We drove from Chicago <span class="hl">to New Orleans</span>.</div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scen-label">Scenario · all seven roles in one short story</div>
+    <h3>Mary, George, and the fly</h3>
+    <p class="intro">A single entity (here, <em>Mary</em>) can fill several different semantic roles across a short sequence of events. Notice how the role label depends on what is happening, not on the noun itself.</p>
+    <div class="scen-row">
+      <span class="np">Mary</span><span class="verb">saw</span><span class="obj">a fly on the wall.</span>
+      <span class="role">Experiencer · Theme · Location</span>
+    </div>
+    <div class="scen-row">
+      <span class="np">She</span><span class="verb">borrowed</span><span class="obj">a magazine from George.</span>
+      <span class="role">Agent · Theme · Source</span>
+    </div>
+    <div class="scen-row">
+      <span class="np">She</span><span class="verb">squashed</span><span class="obj">the bug with the magazine.</span>
+      <span class="role">Agent · Theme · Instrument</span>
+    </div>
+    <div class="scen-row">
+      <span class="np">She</span><span class="verb">handed</span><span class="obj">the magazine back to George.</span>
+      <span class="role">Agent · Theme · Goal</span>
+    </div>
+    <div class="scen-row">
+      <span class="np">"Gee thanks,"</span><span class="verb">said</span><span class="obj">George.</span>
+      <span class="role">Agent</span>
+    </div>
+  </div>
+</section>
+
+<section id="lexical">
+  <div class="section-mark">§ IV · Lexical Relations</div>
+  <h2 class="section-title">Words in <em>relationships.</em></h2>
+  <p class="section-subtitle">Words don't exist alone — they're connected to other words in the lexicon by patterns of similarity, opposition, and inclusion. When asked what a word means, we often answer in terms of these relationships: <em>conceal — that's the same as hide. shallow — the opposite of deep. pine — a kind of tree.</em></p>
+
+  <div class="lex-grid">
+    <div class="lex-card">
+      <div class="lc-num">RELATION 01</div>
+      <h3>Synonymy</h3>
+      <div class="greek">Greek <em>syn</em> "with" + <em>onyma</em> "name"</div>
+      <p>Two or more words with very closely related meanings. They can often (but not always) be substituted for each other.</p>
+      <p style="font-size:0.88rem">Sameness here is rarely "total sameness" — context still matters. <em>Reply</em> is fine in some sentences where <em>answer</em> is awkward, and vice versa.</p>
+      <div class="lc-ex">almost / nearly · big / large · buy / purchase · couch / sofa</div>
+    </div>
+    <div class="lex-card">
+      <div class="lc-num">RELATION 02</div>
+      <h3>Antonymy</h3>
+      <div class="greek">Greek <em>anti</em> "against" + <em>onyma</em> "name"</div>
+      <p>Two words with opposite meanings. Comes in three flavors — gradable, non-gradable, and reversive — explored in the next section.</p>
+      <div class="lc-ex">happy / sad · alive / dead · enter / exit</div>
+    </div>
+    <div class="lex-card">
+      <div class="lc-num">RELATION 03</div>
+      <h3>Hyponymy</h3>
+      <div class="greek">Greek <em>hypo</em> "under" + <em>onyma</em> "name"</div>
+      <p>The meaning of one word is included in the meaning of another. If something is a <em>rose</em>, it must be a <em>flower</em> — so <em>rose</em> is a hyponym of <em>flower</em>.</p>
+      <div class="lc-ex">rose / flower · ant / insect · horse / animal</div>
+    </div>
+  </div>
+
+  <p class="prose"><strong>Three notes on synonymy</strong> — because "same" is never quite "same":</p>
+  <p class="prose"><em>Regional differences.</em> American <em>candy, chips, diaper, gasoline</em> are British <em>sweets, crisps, nappy, petrol</em>. The pairs are synonymous, but speakers don't usually mix them.</p>
+  <p class="prose"><em>Formal vs. informal.</em> "My father purchased a large automobile" and "My dad bought a big car" mean roughly the same thing, but the second sounds far more casual. Synonyms differ in register, not just region.</p>
+  <p class="prose"><em>Fixed expressions resist substitution.</em> We say <em>broad agreement</em> but not <em>wide agreement</em>; <em>the whole wide world</em> but not <em>the whole broad world</em>. Synonyms are close, never identical.</p>
+</section>
+
+<section id="antonymy">
+  <div class="section-mark">§ V · Three Kinds of Opposites</div>
+  <h2 class="section-title">Antonyms by <em>type.</em></h2>
+  <p class="section-subtitle">"Opposite" is not a single relationship. There are at least three kinds of antonymy, distinguished by two simple tests: <em>can the words be used in comparative constructions?</em> and <em>does negating one imply the other?</em></p>
+
+  <div class="ant-types">
+    <div class="ant-card">
+      <h4>Gradable</h4>
+      <div class="ant-test">opposites along a scale</div>
+      <p>Can be used in comparatives. The negative of one does <em>not</em> necessarily imply the other: "My car isn't old" doesn't mean "My car is new" — it could be in between.</p>
+      <div class="ant-pairs">
+        <span class="ant-pair">big / small</span>
+        <span class="ant-pair">hot / cold</span>
+        <span class="ant-pair">old / new</span>
+        <span class="ant-pair">smart / stupid</span>
+      </div>
+    </div>
+    <div class="ant-card">
+      <h4>Non-gradable</h4>
+      <div class="ant-test">complementary · direct opposites</div>
+      <p>Comparatives sound odd: <em>*more dead</em>. The negative of one <em>does</em> imply the other: "not alive" really does mean "dead." Either-or, no middle ground.</p>
+      <div class="ant-pairs">
+        <span class="ant-pair">alive / dead</span>
+        <span class="ant-pair">married / single</span>
+        <span class="ant-pair">true / false</span>
+        <span class="ant-pair">awake / asleep</span>
+      </div>
+    </div>
+    <div class="ant-card">
+      <h4>Reversives</h4>
+      <div class="ant-test">one is the reverse action of the other</div>
+      <p><em>Undress</em> doesn't mean "not dress" — it means "do the reverse of dress." The two actions undo each other.</p>
+      <div class="ant-pairs">
+        <span class="ant-pair">enter / exit</span>
+        <span class="ant-pair">pack / unpack</span>
+        <span class="ant-pair">tie / untie</span>
+        <span class="ant-pair">raise / lower</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hyponymy">
+  <div class="section-mark">§ VI · Hyponymy &amp; Prototypes</div>
+  <h2 class="section-title">Hierarchies and <em>best examples.</em></h2>
+  <p class="section-subtitle">When meaning is <em>included</em>, we get hierarchies. A <em>schnauzer</em> is a kind of <em>terrier</em>, which is a kind of <em>dog</em>, which is a kind of <em>animal</em>, which is a kind of <em>creature</em>, which is a kind of <em>living thing</em>. The whole lexicon can be drawn as a tree like this. Click any node to see how it sits in the hierarchy.</p>
+
+  <div class="tree-container">
+    <div class="tree" id="tree">
+      <div class="tree-level">
+        <div class="tree-node super" data-info="<em>Living thing</em> is the highest superordinate term in this tree. Every other word here is, ultimately, a hyponym of this one.">living thing</div>
+      </div>
+      <div class="tree-line"></div>
+      <div class="tree-level">
+        <div class="tree-node super" data-info="<em>Creature</em> · a superordinate term. Animals, birds, and insects are its co-hyponyms (they share the superordinate <em>creature</em>).">creature</div>
+        <div style="width:6rem"></div>
+        <div class="tree-node super" data-info="<em>Plant</em> · a superordinate at the same level as <em>creature</em>. Vegetables, flowers, and trees are its co-hyponyms.">plant</div>
+      </div>
+      <div class="tree-line"></div>
+      <div class="tree-level">
+        <div class="tree-node super" data-info="<em>Animal</em> · superordinate of <em>dog, horse</em>. <em>Dog</em> and <em>horse</em> are co-hyponyms here.">animal</div>
+        <div class="tree-node super" data-info="<em>Bird</em> · superordinate. <em>Duck</em> and <em>parrot</em> are co-hyponyms.">bird</div>
+        <div class="tree-node super" data-info="<em>Insect</em> · superordinate. <em>Ant</em> and <em>cockroach</em> are co-hyponyms.">insect</div>
+        <div class="tree-node super" data-info="<em>Vegetable</em> · superordinate. <em>Turnip</em> is a hyponym.">vegetable</div>
+        <div class="tree-node super" data-info="<em>Flower</em> · superordinate. <em>Rose</em> is a hyponym.">flower</div>
+        <div class="tree-node super" data-info="<em>Tree</em> · superordinate. <em>Banyan</em> and <em>pine</em> are co-hyponyms.">tree</div>
+      </div>
+      <div class="tree-line"></div>
+      <div class="tree-level">
+        <div class="tree-node cohyp" data-info="<em>Dog</em> is a hyponym of <em>animal</em>; co-hyponym of <em>horse</em>. But <em>dog</em> is also itself a superordinate — for <em>terrier, poodle, beagle…</em>">dog</div>
+        <div class="tree-node cohyp" data-info="<em>Horse</em> is a hyponym of <em>animal</em>, co-hyponym of <em>dog</em>. Its own hyponyms include <em>colt, filly, stallion, mare</em>.">horse</div>
+        <div class="tree-node cohyp" data-info="<em>Duck</em> is a hyponym of <em>bird</em>; co-hyponym of <em>parrot</em>.">duck</div>
+        <div class="tree-node cohyp" data-info="<em>Parrot</em> · hyponym of <em>bird</em>; itself a superordinate of <em>parakeet</em>.">parrot</div>
+        <div class="tree-node cohyp" data-info="<em>Ant</em> · hyponym of <em>insect</em>; co-hyponym of <em>cockroach</em>.">ant</div>
+        <div class="tree-node cohyp" data-info="<em>Cockroach</em> · hyponym of <em>insect</em>; co-hyponym of <em>ant</em>.">cockroach</div>
+        <div class="tree-node cohyp" data-info="<em>Turnip</em> · hyponym of <em>vegetable</em>.">turnip</div>
+        <div class="tree-node cohyp" data-info="<em>Rose</em> · hyponym of <em>flower</em>. If something is a rose, it is necessarily a flower.">rose</div>
+        <div class="tree-node cohyp" data-info="<em>Banyan</em> · hyponym of <em>tree</em>; co-hyponym of <em>pine</em>.">banyan</div>
+        <div class="tree-node cohyp" data-info="<em>Pine</em> · hyponym of <em>tree</em>; itself a superordinate of <em>fir</em>.">pine</div>
+      </div>
+      <div class="tree-info" id="tree-info">
+        <span class="tt">Click any term in the tree</span>
+        Explore how each word sits in the hierarchy: which terms are above it (superordinates), beside it (co-hyponyms), or below it (its own hyponyms).
+      </div>
+    </div>
+  </div>
+
+  <p class="prose"><strong>Prototypes.</strong> Not every member of a category is an equally good example. Asked for a bird, most English speakers think <em>robin</em> or <em>sparrow</em> first — not <em>penguin</em> or <em>ostrich</em>, even though those are technically birds too. The clearest, most central example of a category is its <span class="term">prototype</span>. For furniture, that's likely <em>chair</em>, not <em>stool</em>; for clothing, <em>shirt</em>, not <em>shoes</em>; for vegetable, <em>carrot</em>, not <em>potato</em>. Prototypes vary across individuals and cultures — speakers may even disagree about whether <em>tomato</em> belongs with fruits or vegetables.</p>
+</section>
+
+<section id="forms">
+  <div class="section-mark">§ VII · Same Form, Different Meaning</div>
+  <h2 class="section-title">When one word is <em>two — or more.</em></h2>
+  <p class="section-subtitle">Sometimes a single word form covers multiple meanings. The crucial question is whether those meanings are <em>related</em> (polysemy) or <em>unrelated and accidental</em> (homonymy). And homophones — words that sound alike but are written differently — sit in their own category.</p>
+
+  <div class="word-cards">
+    <div class="word-card">
+      <h3>Homophones</h3>
+      <div class="wc-tag">SAME SOUND · DIFFERENT FORM</div>
+      <p class="wc-test">Two or more written forms with the same pronunciation. The forms are different, the meanings are different, only the sound is shared.</p>
+      <div class="meanings-list">
+        <div class="meaning-row"><span class="word">bare</span> / <span class="word">bear</span></div>
+        <div class="meaning-row"><span class="word">flour</span> / <span class="word">flower</span></div>
+        <div class="meaning-row"><span class="word">meat</span> / <span class="word">meet</span></div>
+        <div class="meaning-row"><span class="word">pair</span> / <span class="word">pear</span></div>
+        <div class="meaning-row"><span class="word">to</span> / <span class="word">too</span> / <span class="word">two</span></div>
+      </div>
+    </div>
+    <div class="word-card">
+      <h3>Homonyms</h3>
+      <div class="wc-tag">SAME FORM · UNRELATED MEANINGS</div>
+      <p class="wc-test">One form (written and spoken) with two or more meanings that are <em>not</em> related — separate histories that happened to converge on the same shape.</p>
+      <div class="meanings-list">
+        <div class="meaning-row"><span class="word">bat</span> flying creature / used in sports</div>
+        <div class="meaning-row"><span class="word">mole</span> mark on skin / small animal</div>
+        <div class="meaning-row"><span class="word">pen</span> writing instrument / enclosed space</div>
+        <div class="meaning-row"><span class="word">race</span> contest of speed / ethnic group</div>
+        <div class="meaning-row"><span class="word">sole</span> single / part of a foot or shoe</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="word-cards" style="grid-template-columns:1fr">
+    <div class="word-card" style="border-top:4px solid var(--sage-deep)">
+      <h3>Polysemy</h3>
+      <div class="wc-tag">SAME FORM · RELATED MEANINGS</div>
+      <p class="wc-test">From Greek <em>poly</em> "many" + <em>semy</em> "meanings." One form with multiple meanings, all <strong>related by extension</strong> from a core meaning.</p>
+      <div class="meanings-list">
+        <div class="meaning-row"><span class="word">head</span> object on top of your body · froth on top of a beer · person at the top of a company · head of a department</div>
+        <div class="meaning-row"><span class="word">foot</span> of a person · of a bed · of a mountain</div>
+        <div class="meaning-row"><span class="word">mouth</span> part of a face · of a cave · of a river</div>
+        <div class="meaning-row"><span class="word">run</span> a person does · water does · colors do</div>
+      </div>
+      <p style="margin-top:1.25rem;font-size:0.92rem;color:var(--ink-soft);font-style:italic">A practical test: in a dictionary, polysemous words appear as <strong>one entry</strong> with numbered senses; homonyms get <strong>separate entries</strong> entirely. The two forms of <em>bat</em> get two entries; the many uses of <em>head</em> share one.</p>
+    </div>
+  </div>
+</section>
+
+<section id="metonymy">
+  <div class="section-mark">§ VIII · Metonymy</div>
+  <h2 class="section-title">Naming by <em>connection.</em></h2>
+  <p class="section-subtitle">Polysemy works by similarity — the head of a person is similar to the head of a company. <span class="term">Metonymy</span> works by close <em>connection</em>: we use one word to refer to something else simply because the two are linked in everyday experience.</p>
+
+  <div class="met-types">
+    <div class="met-card">
+      <div class="met-rel">Container · Contents</div>
+      <div class="met-pair">bottle <span class="arrow">→</span> water</div>
+      <div class="met-pair">can <span class="arrow">→</span> juice</div>
+      <p>"He drank the whole bottle." We don't mean he drank the glass — we mean what was in it.</p>
+    </div>
+    <div class="met-card">
+      <div class="met-rel">Whole · Part</div>
+      <div class="met-pair">car <span class="arrow">→</span> wheels</div>
+      <div class="met-pair">house <span class="arrow">→</span> roof</div>
+      <p>"I need some wheels." We don't really need wheels — we need a car.</p>
+    </div>
+    <div class="met-card">
+      <div class="met-rel">Symbol · Represented</div>
+      <div class="met-pair">crown <span class="arrow">→</span> king</div>
+      <div class="met-pair">White House <span class="arrow">→</span> President</div>
+      <p>"The White House announced…" The building doesn't speak; the president (or staff) do.</p>
+    </div>
+  </div>
+
+  <p class="prose">Metonymy is everywhere in everyday talk. We say <em>filling up the car</em> (we fill the tank, not the car), <em>answering the door</em> (we don't address the door — we open it for whoever knocked), <em>boiling a kettle</em> (we boil the water inside it), <em>giving someone a hand</em> (we offer help, not literally a hand). Once you notice metonymy, you start to see it in nearly every sentence.</p>
+</section>
+
+<section id="collocation">
+  <div class="section-mark">§ IX · Collocation</div>
+  <h2 class="section-title">The company words <em>keep.</em></h2>
+  <p class="section-subtitle">Some words simply tend to occur with other words. Say <em>hammer</em> and English speakers think <em>nail</em>. Say <em>table</em> and they think <em>chair</em>; <em>needle</em> brings <em>thread</em>; <em>salt</em> brings <em>pepper</em>. This is <span class="term">collocation</span> — and it is part of what we know when we know a word.</p>
+
+  <p class="prose">Modern <strong>corpus linguistics</strong> studies collocation by collecting huge databases of real text — millions of words from books, conversations, newspapers — and counting which words appear together, and how often. The results are often surprising: words we'd assume are independent turn out to have strong, predictable partners.</p>
+
+  <p class="prose">A <strong>concordance</strong> shows every occurrence of a target word in its real-text contexts. The target sits in the middle of each line, and you read the surrounding words to see what it actually keeps company with. The target is called the <em>key word in context</em> (KWIC).</p>
+
+  <div class="conc-block">
+    <div class="cb-label">CONCORDANCE · KWIC = SARCASTIC</div>
+    <h3>What does sarcastic really mean to English speakers?</h3>
+    <p class="cb-intro">Below: ten lines extracted from a corpus, with <em>sarcastic</em> as the key word. Read across each line. Notice the company it keeps — particularly the word <em>rude</em>, which appears in nearly every line. That is collocation talking: <em>sarcastic</em> isn't just "ironic mockery" in a dictionary sense; in actual use, it carries a strong evaluation as a form of impoliteness.</p>
+    <div class="conc-line"><span class="num">1</span><span>I can't without being a bit </span><span class="kwic">sarcastic</span><span> or rude. I'll simply photocopy and submit</span></div>
+    <div class="conc-line"><span class="num">2</span><span>to me — I mean if they were being </span><span class="kwic">sarcastic</span><span> or rude, I think I would have noticed</span></div>
+    <div class="conc-line"><span class="num">3</span><span>don't wish to come across as rude, </span><span class="kwic">sarcastic</span><span> or condescending. It does make</span></div>
+    <div class="conc-line"><span class="num">4</span><span>someone who is hotheaded rude </span><span class="kwic">sarcastic</span><span> tactless won't give an inch etc.</span></div>
+    <div class="conc-line"><span class="num">5</span><span>become more and more </span><span class="kwic">sarcastic</span><span>, rude, whatever, until I respond.</span></div>
+    <div class="conc-line"><span class="num">6</span><span>words like rude, abusive and </span><span class="kwic">sarcastic</span><span> keep cropping up when people deal with them</span></div>
+    <div class="conc-line"><span class="num">7</span><span>what comes out of her mouth is rude, </span><span class="kwic">sarcastic</span><span> and downright mean</span></div>
+    <div class="conc-line"><span class="num">8</span><span>demonstrative and hateful, rude, </span><span class="kwic">sarcastic</span><span> and aggressive, I have very little support</span></div>
+    <div class="conc-line"><span class="num">9</span><span>customer service was very rude and </span><span class="kwic">sarcastic</span><span>. Finally we had enough</span></div>
+    <div class="conc-line"><span class="num">10</span><span>giving them an acerbic or </span><span class="kwic">sarcastic</span><span> response is rude unless they were snarling</span></div>
+  </div>
+
+  <p class="prose">This is what corpus linguistics adds to a dictionary: not just the referential meaning, but the <em>interpersonal</em> meaning — how speakers actually use a word, what attitudes it carries, what other words always show up nearby. Collocational knowledge is a real part of fluency that many language learners must build slowly, line by line.</p>
+</section>
+
+<section id="study">
+  <div class="section-mark">§ X · Self-Check</div>
+  <h2 class="section-title">Study <em>questions.</em></h2>
+  <p class="section-subtitle">Click any question to reveal a model answer. Try to think through your own response first.</p>
+
+  <div class="questions-block">
+    <div class="qb-label">14 QUESTIONS · CLICK TO REVEAL ANSWERS</div>
+    <h3>Test yourself.</h3>
+    <p class="qb-intro">These questions trace the chapter from the first feature analysis to the last word-play distinction. Each model answer points back to the section it comes from.</p>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">01</span>
+        <span class="q-text">What semantic feature must a noun have in order to be used in this sentence: <em>"The ___ were discussing what to do."</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>[+human]</strong>. The verb <em>discuss</em> requires participants who can talk and reason — only humans qualify. <em>The horses were discussing</em> would be semantically odd.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">02</span>
+        <span class="q-text">Using semantic features, explain the oddness of <em>(a) The television drank my water</em> and <em>(b) His dog writes poetry.</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>(a)</strong> The verb <em>drink</em> requires a subject with <span class="feat">[+animate]</span>; <em>television</em> is <span class="feat">[−animate]</span>.<br><strong>(b)</strong> The verb <em>write</em> (in this sense) requires <span class="feat">[+human]</span>; <em>dog</em> is <span class="feat">[+animate]</span> but <span class="feat">[−human]</span>.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">03</span>
+        <span class="q-text">Which of the following words would be analyzed in terms of the features <span style="font-family:'JetBrains Mono', monospace">[+ male, − adult]</span>: <em>stallion, mare, colt, filly</em>?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>Colt</strong>. A colt is a young (−adult) male (+male) horse. (Filly = −adult, −male; stallion = +adult, +male; mare = +adult, −male.)</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">04</span>
+        <span class="q-text">What phrase is used more often instead of "thematic roles," and what other term is used instead of "theme"?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">"Thematic roles" are also called <strong>semantic roles</strong> (or <em>case roles</em>). The <em>theme</em> is also called the <strong>patient</strong>.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">05</span>
+        <span class="q-text">What kind of opposites can be identified via the "negative test"?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>Non-gradable antonyms</strong> (also called complementary pairs). With these, the negative of one member <em>does</em> imply the other: "not alive" = "dead." With gradable antonyms, the negative does not imply the opposite: "not old" does not necessarily mean "new."</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">06</span>
+        <span class="q-text">How is the term "prototype" used in semantics?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">A <strong>prototype</strong> is the most characteristic, central example of a category — the example that comes to mind first when the category is named. For <em>bird</em>, English speakers' prototype is <em>robin</em> (or <em>sparrow</em>), not <em>penguin</em> or <em>ostrich</em>, even though those are technically birds. Prototypes help explain word meaning by resemblance to a clearest example, rather than by listing features.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">07</span>
+        <span class="q-text">Identify the roles of the seven noun phrases in this sentence: <em>"With her new golf club, Anne Marshall whacked the ball from the woods to the grassy area near the hole and she suddenly felt invincible."</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">
+        <ul>
+          <li><em>With her new golf club</em> — <strong>instrument</strong></li>
+          <li><em>Anne Marshall</em> — <strong>agent</strong></li>
+          <li><em>the ball</em> — <strong>theme</strong></li>
+          <li><em>from the woods</em> — <strong>source</strong></li>
+          <li><em>to the grassy area</em> — <strong>goal</strong></li>
+          <li><em>near the hole</em> — <strong>location</strong></li>
+          <li><em>she</em> (in <em>she suddenly felt invincible</em>) — <strong>experiencer</strong></li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">08</span>
+        <span class="q-text">What is the most common collocate of the English word <em>sarcastic</em>?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>Rude</strong>. The corpus evidence shows that <em>sarcastic</em> appears alongside <em>rude</em> far more often than alongside any other word — telling us that, in actual use, sarcasm is widely evaluated as a form of impoliteness.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">09</span>
+        <span class="q-text">Which of the following are co-hyponyms? <em>ant, cabbage, insect, plant, turnip, vegetable.</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>cabbage and turnip</strong> are co-hyponyms (both hyponyms of <em>vegetable</em>). The others are not co-hyponyms of each other: <em>ant</em> is a hyponym of <em>insect</em>; <em>insect</em> is a hyponym of <em>creature</em>; <em>vegetable</em> is a hyponym of <em>plant</em>.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">10</span>
+        <span class="q-text">What is the basic lexical relation between each pair?<br><em>(a) assemble/disassemble (b) damp/moist (c) deep/shallow (d) dog/schnauzer (e) furniture/table (f) married/single (g) move/run (h) peace/piece (i) pen/pen</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">
+        <ul>
+          <li>(a) <em>assemble/disassemble</em> — <strong>antonymy</strong> (reversive)</li>
+          <li>(b) <em>damp/moist</em> — <strong>synonymy</strong></li>
+          <li>(c) <em>deep/shallow</em> — <strong>antonymy</strong> (gradable)</li>
+          <li>(d) <em>dog/schnauzer</em> — <strong>hyponymy</strong> (schnauzer is a hyponym of dog)</li>
+          <li>(e) <em>furniture/table</em> — <strong>hyponymy</strong> (table is a hyponym of furniture)</li>
+          <li>(f) <em>married/single</em> — <strong>antonymy</strong> (non-gradable)</li>
+          <li>(g) <em>move/run</em> — <strong>hyponymy</strong> (run is a hyponym of move)</li>
+          <li>(h) <em>peace/piece</em> — <strong>homophony</strong> (same sound, different forms and meanings)</li>
+          <li>(i) <em>pen/pen</em> — <strong>homonymy</strong> (same form, unrelated meanings)</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">11</span>
+        <span class="q-text">Are these gradable, non-gradable, or reversive?<br><em>(a) absent/present (b) appear/disappear (c) fail/pass (d) fair/unfair (e) fill it/empty it (f) high/low</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">
+        <ul>
+          <li>(a) <em>absent/present</em> — <strong>non-gradable</strong></li>
+          <li>(b) <em>appear/disappear</em> — <strong>reversive</strong></li>
+          <li>(c) <em>fail/pass</em> — <strong>non-gradable</strong></li>
+          <li>(d) <em>fair/unfair</em> — <strong>gradable</strong></li>
+          <li>(e) <em>fill it/empty it</em> — <strong>reversive</strong></li>
+          <li>(f) <em>high/low</em> — <strong>gradable</strong></li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">12</span>
+        <span class="q-text">What is the lexical relation between English <em>swallow</em> (a small bird) and <em>swallow</em> (make food go down the throat)?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>Homonymy</strong>. The two words have the same form but unrelated meanings and separate histories — the bird name and the verb of throat-action just happen to share the same shape.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">13</span>
+        <span class="q-text">What is the hierarchical relationship in: <em>bronchitis, disease, influenza, pneumonia, tuberculosis</em>?</span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content"><strong>Disease</strong> is the superordinate term. <strong>Bronchitis, influenza, pneumonia,</strong> and <strong>tuberculosis</strong> are all <strong>hyponyms</strong> of <em>disease</em>, and they are <strong>co-hyponyms</strong> of each other.</div></div>
+    </div>
+
+    <div class="question">
+      <div class="q-toggle">
+        <span class="q-num">14</span>
+        <span class="q-text">Are the underlined words polysemy or metonymy?<br><em>(a) The pen is mightier than the sword. (b) I had to park on the shoulder of the road. (c) I ate a whole box on Sunday! (d) The bookstore has new titles. (e) Computer chips created a new technology. (f) I'm going to sue your ass! (g) That kind of music was called new wave.</em></span>
+        <span class="q-arrow">▶</span>
+      </div>
+      <div class="q-answer"><div class="ans-content">
+        <ul>
+          <li>(a) <em>pen, sword</em> — <strong>metonymy</strong> (symbol → represented: writing, military force)</li>
+          <li>(b) <em>shoulder</em> — <strong>polysemy</strong> (extension by similarity: human shoulder → side of road)</li>
+          <li>(c) <em>box</em> — <strong>metonymy</strong> (container → contents: the cookies inside)</li>
+          <li>(d) <em>titles</em> — <strong>metonymy</strong> (part → whole: the books named by their titles)</li>
+          <li>(e) <em>chips</em> — <strong>polysemy</strong> (extension from a small flat piece to silicon component)</li>
+          <li>(f) <em>ass</em> — <strong>metonymy</strong> (part → whole person)</li>
+          <li>(g) <em>wave</em> — <strong>polysemy</strong> (extension from water wave to a cultural movement)</li>
+        </ul>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>Semantics · Chapter 9 · Interactive Edition</div>
+    <div class="col-r">Introduction to English Linguistics · 2026</div>
+  </div>
+</footer>
+
+<script>
+// Tab navigation
+document.querySelectorAll('.nav-tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const tgt=document.getElementById(btn.dataset.target);
+    if(tgt) tgt.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+const sections=document.querySelectorAll('section[id]');
+const navBtns=document.querySelectorAll('.nav-tabs button');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{
+    if(s.getBoundingClientRect().top<200) cur=s.id;
+  });
+  navBtns.forEach(b=>{
+    b.classList.toggle('active',b.dataset.target===cur);
+  });
+});
+
+// Needle tag sorter
+document.querySelectorAll('#needle-tags .needle-tag').forEach(tag=>{
+  tag.addEventListener('click',()=>{
+    if(tag.classList.contains('ref')){
+      tag.classList.remove('ref');
+      tag.classList.add('asc');
+    }else if(tag.classList.contains('asc')){
+      tag.classList.remove('asc');
+    }else{
+      tag.classList.add('ref');
+    }
+    tag.classList.remove('right','wrong');
+  });
+});
+
+document.getElementById('check-needle').addEventListener('click',()=>{
+  let total=0,correct=0;
+  document.querySelectorAll('#needle-tags .needle-tag').forEach(tag=>{
+    total++;
+    let user='none';
+    if(tag.classList.contains('ref')) user='ref';
+    else if(tag.classList.contains('asc')) user='asc';
+    if(user===tag.dataset.correct){
+      tag.classList.add('right');correct++;
+    }else if(user!=='none'){
+      tag.classList.add('wrong');
+    }
+  });
+  const fb=document.getElementById('needle-feedback');
+  fb.classList.add('show');
+  if(correct===total){
+    fb.innerHTML='<strong style="color:var(--sage-deep)">Perfect — '+correct+' / '+total+'.</strong> The four basic referential properties (thin, sharp, steel, instrument) are what every speaker shares; everything else is associative — emotional and personal.';
+  }else{
+    fb.innerHTML='<strong>'+correct+' / '+total+' correct.</strong> The four basic <em>referential</em> properties of <em>needle</em> are: <strong>thin, sharp, steel, instrument</strong>. Everything else (pain, illness, drugs, thread, knitting, hard to find, blood) is associative — it varies from person to person.';
+  }
+});
+
+document.getElementById('reset-needle').addEventListener('click',()=>{
+  document.querySelectorAll('#needle-tags .needle-tag').forEach(tag=>{
+    tag.classList.remove('ref','asc','right','wrong');
+  });
+  document.getElementById('needle-feedback').classList.remove('show');
+});
+
+// Oddness sentences
+document.querySelectorAll('.odd-sentence').forEach(s=>{
+  s.addEventListener('click',()=>{
+    const f=s.nextElementSibling;
+    s.classList.toggle('show-feature');
+    f.classList.toggle('show');
+  });
+});
+
+// Tree
+document.querySelectorAll('.tree-node').forEach(n=>{
+  n.addEventListener('click',()=>{
+    document.getElementById('tree-info').innerHTML='<span class="tt">'+n.textContent.toUpperCase()+'</span>'+n.dataset.info;
+  });
+});
+
+// Study questions accordion
+document.querySelectorAll('.question').forEach(q=>{
+  q.querySelector('.q-toggle').addEventListener('click',()=>{
+    q.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>
